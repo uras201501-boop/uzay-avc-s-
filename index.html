@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>Galaksi Avcısı - V2.0</title>
+    <style>
+        body { 
+            background: #000 url('https://www.nasa.gov/wp-content/uploads/2023/03/stsci-01evsq969r7vbejd6v6xyb696m.jpg') no-repeat center center fixed; 
+            background-size: cover;
+            color: #fff; text-align: center; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0; overflow: hidden;
+        }
+        #ui { background: rgba(0, 0, 0, 0.7); padding: 10px; font-size: 20px; }
+        .ball { 
+            width: 40px; height: 40px; background: radial-gradient(circle, #ff4d4d, #990000); 
+            position: absolute; border-radius: 50%; cursor: pointer;
+            box-shadow: 0 0 15px #ff0000; transition: transform 0.1s;
+        }
+        .ball:active { transform: scale(0.8); }
+        #game-area { width: 100vw; height: 90vh; position: relative; }
+    </style>
+</head>
+<body>
+    <div id="ui">
+        Kalan Top: <span id="ball-count">100</span> | 
+        Süre: <span id="timer">10</span>s | 
+        Skor: <span id="score">0</span>
+    </div>
+    <div id="game-area"></div>
+
+    <script>
+        let timeLeft = 10;
+        let score = 0;
+        let ballCount = 100;
+        let gameActive = true;
+        const gameArea = document.getElementById('game-area');
+        const timerDisplay = document.getElementById('timer');
+        const ballCountDisplay = document.getElementById('ball-count');
+
+        function createBalls() {
+            gameArea.innerHTML = '';
+            for (let i = 0; i < ballCount; i++) {
+                const ball = document.createElement('div');
+                ball.className = 'ball';
+                moveBall(ball);
+                ball.onclick = function() { hitBall(this); };
+                gameArea.appendChild(ball);
+            }
+        }
+
+        function moveBall(ball) {
+            const x = Math.random() * (window.innerWidth - 50);
+            const y = Math.random() * (window.innerHeight - 150);
+            ball.style.left = x + 'px';
+            ball.style.top = y + 'px';
+        }
+
+        function hitBall(ball) {
+            if (!gameActive) return;
+            
+            score++;
+            timeLeft += 2; // Her top +2 saniye
+            moveBall(ball); // Tıklanan top başka yere ışınlanır
+            
+            // Her 10 skorda bir top sayısını yarıya düşür (en az 1 top kalana kadar)
+            if (score % 10 === 0 && ballCount > 1) {
+                ballCount = Math.max(1, Math.floor(ballCount / 2));
+                createBalls(); // Topları yeniden oluştur
+            }
+            
+            updateUI();
+        }
+
+        function updateUI() {
+            timerDisplay.innerText = Math.max(0, timeLeft);
+            ballCountDisplay.innerText = ballCount;
+            document.getElementById('score').innerText = score;
+        }
+
+        const gameTimer = setInterval(() => {
+            if (gameActive) {
+                timeLeft--;
+                updateUI();
+                if (timeLeft <= 0) {
+                    gameActive = false;
+                    clearInterval(gameTimer);
+                    alert("OYUN BİTTİ! Toplam Skor: " + score);
+                    location.reload(); // Oyunu resetle
+                }
+            }
+        }, 1000);
+
+        createBalls();
+    </script>
+</body>
+</html>
